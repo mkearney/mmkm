@@ -24,8 +24,13 @@ def snapshot_dates(season: int, tg_dates: pd.Series, tourney_start: str | None, 
     return sorted(set(ds))
 
 
-def flatten(df: pd.DataFrame, tr: dict) -> pd.DataFrame:
-    out = df[[c for c in SNAP_COLS if c in df]].copy()
+def flatten(df: pd.DataFrame, tr: dict, full: bool = False) -> pd.DataFrame:
+    keep = [c for c in SNAP_COLS if c in df]
+    if full:  # raw opponent-adjusted tendencies + execution (offense & defense) and roster features
+        from .roster import ROSTER_FEATURES
+        keep += [c for c in df.columns if c.startswith(("off_", "def_")) and not c.endswith("_sd")]
+        keep += [c for c in ROSTER_FEATURES if c in df.columns]
+    out = df[list(dict.fromkeys(keep))].copy()
     for b, res in tr.items():
         p = {"offense": "of", "defense": "df", "roster": "ro"}[b]
         for k in range(res["scores"].shape[1]):
@@ -34,7 +39,7 @@ def flatten(df: pd.DataFrame, tr: dict) -> pd.DataFrame:
     return out
 
 
-def season_snapshots(season: int, every_days: int = 14) -> pd.DataFrame:
+def season_snapshots(season: int, every_days: int = 14, full: bool = False) -> pd.DataFrame:
     model = StyleModel.load(MODEL / "style_model.json")
     rho = {k: tuple(v) for k, v in json.loads((MODEL / "persistence.json").read_text()).items()}
     loaded = load_season(season)
@@ -51,5 +56,5 @@ def season_snapshots(season: int, every_days: int = 14) -> pd.DataFrame:
         df, meta, _ = build_season(season, asof=str(d.date()), priors=pri, loaded=loaded)
         df = df[df["games"] > 0].reset_index(drop=True)
         df["asof"] = d
-        snaps.append(flatten(df, model.transform(df)))
+        snaps.append(flatten(df, model.transform(df), full=full))
     return pd.concat(snaps, ignore_index=True)
