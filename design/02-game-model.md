@@ -1,6 +1,19 @@
 # Step 2: Game Model, Ratings & Bracket
 
-*Status: design draft + first experiment. Decisions marked **[DECIDE]** are open.*
+*Status: **built** (Nov 2026). Decisions: dynamic Kalman/Glicko rating as the core (ridge/EB snapshot rating as a second input); injuries via Covers + Rotowire + overrides + missed-games heuristic (approach borrowed from mmai); betting lines as a benchmark only; bracket output = pool-optimal + most-likely; neural network tested as a challenger.*
+
+### Results (forward-chained 2019–2026; log loss)
+
+| Model | All games (43,291) | NCAA tourney (468) | Tourney games with closing line (334) |
+|---|---|---|---|
+| Biweekly ridge rating (first experiment, M0) | 0.5605 | 0.5616 | – |
+| **Dynamic rating + home** | 0.5344 | **0.5408** | **0.5568** |
+| + travel, rest, availability | 0.5340 | 0.5416 | 0.5576 |
+| **+ style & matchup interactions (live)** | **0.5332** | 0.5430 | 0.5599 |
+| Neural two-tower challenger (3 seeds) | 0.5344 | 0.5521 | – |
+| Closing betting line (benchmark) | – | – | 0.5567 |
+
+The dynamic rating gave the biggest gain. Style and interactions help on all games (−0.0008 log loss vs. core, 95% CI excludes 0). On tournament games the difference is within noise. The neural network doesn't beat the linear model and isn't used.
 
 ## 1. First experiment: does style help predict games?
 

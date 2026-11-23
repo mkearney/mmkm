@@ -1,0 +1,18 @@
+# 2027 NCAA tournament configuration: 76-team field, 12-game Opening Round.
+# Sites copied from the mmai repo's config (Oct 2026); edit if anything changes.
+field_size: 76
+opening_auto: 12        # lowest-seeded automatic qualifiers play in the Opening Round (6 games)
+opening_at_large: 12    # lowest-seeded at-large teams play in the Opening Round (6 games)
+regions:
+  - {name: South, site: "San Antonio, TX"}
+  - {name: West, site: "Los Angeles, CA"}
+  - {name: Midwest, site: "Kansas City, MO"}
+  - {name: East, site: "New York, NY"}
+final_four_pairs: [[South, West], [Midwest, East]]
+first_round_sites: ["Pittsburgh, PA", "Omaha, NE", "Fort Worth, TX", "Spokane, WA",
+                    "Charlotte, NC", "Minneapolis, MN", "Louisville, KY", "Sacramento, CA"]
+opening_sites: ["Dayton, OH", "Wichita, KS"]
+final_four_site: "Detroit, MI"
+# Once ESPN publishes the bracket it is read automatically. To hand-enter (or fix) it:
+# bracket:
+#   South: {1: [Duke], 16: [Team A, Team B], 8: [...], ...}   # two teams = Opening Round game

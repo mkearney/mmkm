@@ -3,3 +3,6 @@ pandas>=2.1
 pyarrow>=14
 scipy>=1.11
 scikit-learn>=1.4
+beautifulsoup4>=4.12
+lxml>=5
+pyyaml>=6

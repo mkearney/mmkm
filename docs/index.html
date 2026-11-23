@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MMKM Team Styles</title>
-<meta name="description" content="Data-driven identities for every NCAA Division I men's basketball team: how they play, separate from how good they are.">
+<title>MMKM</title>
+<meta name="description" content="NCAA men's basketball: daily power ratings, game predictions, the 2027 bracket, and data-driven team identities, from free data.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
@@ -14,13 +14,14 @@
 <body>
 <header class="topbar">
   <div class="wrap topbar-inner">
-    <a class="brand" href="#/"><span class="brand-ball"></span><span>MMKM</span><span class="brand-sub">Team Styles</span></a>
+    <a class="brand" href="#/"><span class="brand-ball"></span><span>MMKM</span><span class="brand-sub">Ratings · Styles · Bracket</span></a>
     <nav class="nav" id="nav">
-      <a href="#/" data-route="home">Explore</a>
-      <a href="#/teams" data-route="teams">Teams</a>
-      <a href="#/compare" data-route="compare">Compare</a>
-      <a href="#/styles" data-route="styles">Style guide</a>
-      <a href="#/about" data-route="about">Method</a>
+      <a href="#/ratings" data-route="ratings">Ratings</a>
+      <a href="#/bracket" data-route="bracket">Bracket</a>
+      <a href="#/lab" data-route="lab">Matchup Lab</a>
+      <a href="#/games" data-route="games">Games</a>
+      <a href="#/styles" data-route="styles">Styles</a>
+      <a href="#/method" data-route="method">Method</a>
     </nav>
     <div class="top-controls">
       <select id="season" aria-label="Season"></select>
@@ -31,7 +32,7 @@
 <main id="app" class="wrap"><div class="loading">Loading…</div></main>
 <footer class="wrap footer">
   <span id="asof"></span>
-  <span>Free data: ESPN play-by-play &amp; box scores, Barttorvik player data. Style ≠ quality: styles are computed after removing team strength.</span>
+  <span>Free data only: ESPN play-by-play, box scores &amp; schedules · Barttorvik player data · Covers/Rotowire injury reports · US Census gazetteer.</span>
 </footer>
 <div id="tooltip" class="tooltip" role="tooltip"></div>
 <script src="app.js"></script>

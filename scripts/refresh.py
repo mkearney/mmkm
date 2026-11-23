@@ -37,6 +37,13 @@ def main(skip_ingest: bool = False):
     df.to_parquet(CACHE / f"team_season_{cur}.parquet", index=False)
     model = StyleModel.load(MODEL / "style_model.json")
     publish(model, {cur: df}, {cur: json.loads(json.dumps(meta, default=float))}, recent=rec, only=[cur])
+    # step 2: ratings, injuries, predictions, bracket
+    from mmkm.export import export_live
+    from mmkm.gamedata import games_table
+    from mmkm.torvik import espn_directory
+    games_table()
+    live = export_live(cur, df.reset_index(drop=True), model.transform(df.reset_index(drop=True)), espn_directory())
+    print(f"live: {len(live['teams'])} teams, {len(live['games'])} upcoming games")
 
 
 if __name__ == "__main__":

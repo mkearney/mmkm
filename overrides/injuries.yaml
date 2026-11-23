@@ -1,0 +1,12 @@
+# Manual availability overrides. These win over the Covers / Rotowire feeds and the missed-games heuristic.
+# availability = probability the player plays (0 = out, 0.5 = questionable, 1 = healthy).
+# until = optional date after which the entry is ignored. Team = ESPN name (e.g. "Duke" or "Duke Blue Devils").
+#
+# injuries:
+#   - team: Duke
+#     player: Jane Doe
+#     status: out
+#     availability: 0.0
+#     until: 2027-03-01
+#     note: knee
+injuries: []

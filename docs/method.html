@@ -1,40 +1,33 @@
 <h1>Method</h1>
-<p>This site is step 1 of a larger project: a bracket-prediction and power-rating system for NCAA men's basketball, built only on free data. Step 1 answers one question: <b>how does each team play, separate from how good it is?</b></p>
+<p>MMKM is a refreshable NCAA men's basketball system built only on free data. It produces <b>daily power ratings</b>, <b>game predictions</b>, the <b>2027 bracket</b>, and a data-driven <b>identity</b> for every team. Each piece below feeds the next.</p>
 
 <h2>Data</h2>
 <ul>
-  <li><b>ESPN public site API</b>: every Division I game, including home/away/neutral, venue, box scores and full play-by-play. From the play-by-play we rebuild possessions, shot clock timing, shot zones and types, assists, turnovers (live-ball vs. dead-ball), fouls, and every substitution. That gives on-court lineups and stints.</li>
-  <li><b>Barttorvik player CSVs</b>: height, class, recruiting score and role for every player. These feed the personnel layer.</li>
-  <li>Teams are matched across sources using names plus season stats.</li>
-</ul>
-<p>Coverage varies by season. ESPN's detailed shot descriptions (pull-up, step-back, driving, distance) and shot coordinates are only recorded in recent seasons. In older seasons those dimensions are estimated from the remaining features, with wider uncertainty and lower confidence.</p>
-
-<h2>Four layers, kept separate</h2>
-<ul>
-  <li><b>Tendency</b>: what a team tries to do (shot diet, pace, pressure, crashing the glass).</li>
-  <li><b>Execution</b>: how well it does it (rim FG%, 3P%, transition points per chance). This feeds strengths and weaknesses, not style.</li>
-  <li><b>Personnel</b>: what the roster is built for (size, role mix, depth, star dependence).</li>
-  <li><b>Context</b>: how it changes (recent form, game-to-game consistency).</li>
+  <li><b>ESPN public site API</b>: every Division I game since 2015, with home/away/neutral, venue city, box scores and full play-by-play. From the play-by-play we rebuild possessions, shot-clock timing, shot types and zones, assists, turnover types and every substitution (on-court lineups and stints). Tournament rounds, regions and seeds come from the scoreboard.</li>
+  <li><b>Barttorvik player CSVs</b>: height, class, recruiting score and role, for the personnel layer.</li>
+  <li><b>Covers.com and Rotowire</b> injury reports, plus a hand-edited <span class="mono">overrides/injuries.yaml</span>.</li>
+  <li><b>US Census gazetteer</b>: coordinates for every campus and venue, used for travel distance.</li>
 </ul>
 
-<h2>Pipeline</h2>
-<ol>
-  <li><b>Features from the offense's side.</b> About 32 style rates per game: rim, mid-range and 3-point shares, assisted shares by zone, pull-up and isolation proxies, transition after steals, rebounds or makes, late-clock shots, turnover types, blocks, fouls drawn, offensive rebounding and putbacks. Each is computed from the offense's perspective.</li>
-  <li><b>Opponent and venue adjustment.</b> For each feature, <span class="mono">y = μ + home + offense<sub>i</sub> + defense<sub>j</sub></span>, weighted by sample size. A team's <i>offense</i> parameter is what it does. Its <i>defense</i> parameter is what opponents end up doing against it (for example, allowing a lot of 3s or forcing pull-ups).</li>
-  <li><b>Hierarchical shrinkage.</b> Team effects are random effects whose spread and noise are estimated from the data (empirical Bayes). Small samples are pulled toward a prior: last season's profile times a measured year-over-year persistence. Every number carries a posterior SD.</li>
-  <li><b>Quality removal.</b> Features are centered within each season (which removes era trends like the rise of the 3) and regressed on adjusted offensive and defensive efficiency. Only the residual counts as style.</li>
-  <li><b>Latent factors.</b> Varimax-rotated factor analysis, run separately for offense, defense and personnel. The number of factors is chosen by parallel analysis. The data finds the dimensions; a person names them.</li>
-  <li><b>Soft archetypes.</b> A Gaussian mixture in factor space. Each team gets a membership weight for every archetype (primary, secondary, ...) rather than one forced label.</li>
-  <li><b>Interpretation.</b> Percentiles are relative to all historical team-seasons. Uncertainty bands come from propagating feature SDs through the factor weights. Strengths and vulnerabilities pair a tendency with its execution. Matchup notes link one team's defensive concessions to the offensive archetypes that rely on them, and vice versa.</li>
-</ol>
+<h2>1 · Dynamic ratings</h2>
+<p>Each team has an offensive and a defensive efficiency (points per 100 possessions vs. average) plus a tempo, each with an uncertainty. After every game, a Kalman/Glicko-style filter updates them: a bigger surprise means a bigger update, and a more uncertain team moves more. Residuals are capped so blowouts don't dominate. Uncertainty grows with time between games. Between seasons, ratings regress toward average by an amount that depends on <b>returning minutes</b> and incoming transfers. All parameters are tuned to minimize pre-game log loss. Every game is predicted from the state just before it, so the backtest has no leakage.</p>
 
-<h2>Ratings shown</h2>
-<p>Adjusted offense and defense are points per 100 possessions against an average D-I team on a neutral court, from the same adjustment model. Here they are used only to remove quality from style. A full rating and prediction model is step 2.</p>
+<h2>2 · Team identity (style)</h2>
+<p>About 32 style rates per game: shot locations, assisted shares, pull-up and isolation proxies, transition after steals, rebounds or makes, late-clock shots, turnover types, blocks, fouls drawn, offensive rebounding and putbacks. Each is adjusted for opponent and venue with empirical-Bayes shrinkage. Team strength is regressed out, and what remains goes through varimax factor analysis to give <b>6 offensive, 7 defensive and 5 personnel dimensions</b>. A Gaussian mixture then gives each team soft membership in named archetypes. Personnel covers rotation depth, star usage, guard- vs. forward-driven, big-man type and size, from our own lineup reconstruction plus Barttorvik heights and roles.</p>
+
+<h2>3 · Players & availability</h2>
+<p>Player value is box-score impact per 100 on-court possessions. The coefficients are calibrated so a team's minute-weighted player values reproduce its adjusted margin. Early in a season, values lean on last season's numbers. Ratings already reflect a roster <i>as it has played</i>, so only deviations matter: <span class="mono">adj = Σ (available − usual participation) × share × (value − replacement)</span>. Historically, "available" means the player appeared in the box score. Live, it comes from the injury reports, from players who missed their team's last two games, and from your overrides.</p>
+
+<h2>4 · Game model</h2>
+<p>The predicted margin is a regularized linear model: dynamic-rating margin, snapshot-rating margin, home court, travel (log-miles difference to the venue), rest, availability, style main effects, and <b>learned offense × defense and personnel × personnel interactions</b>. It is antisymmetric (swapping the teams flips the prediction), and its uncertainty σ scales with expected possessions. The <b>matchup edge</b> shown across the site is the full model minus the same model without style terms. The <b>Power</b> rating is a team's average predicted neutral-court margin per 70 possessions against every D-I team. A PyTorch two-tower matchup network was tested as a challenger and didn't beat the linear model out of sample, so it isn't used.</p>
+
+<h2>5 · Bracket</h2>
+<p>2027 format: 76 teams, with the 12 lowest automatic qualifiers and 12 lowest at-larges in a 12-game Opening Round. Before Selection Sunday the field is <i>projected</i>: automatic bid = top Power team per conference, at-large by Power, S-curve seeding. Afterwards it is read from ESPN. Advancement probabilities are computed exactly through the tree, with each game priced at its actual site (travel from each campus). Two pick sets: <b>pool-optimal</b> (top-down by advancement probability, maximizing expected points in a 1-2-4-8-16-32 pool) and <b>most likely</b> (the favorite in every game).</p>
 
 <h2>Known limits</h2>
 <ul>
-  <li>No free play-type or tracking data exists. Pick-and-roll, isolation, post-ups and zone vs. man are <i>proxies</i>: lobs, pull-ups, step-backs, hooks, assisted-shot location, and the shape of the shots a defense allows.</li>
-  <li>Strengths, vulnerabilities and matchup notes come from rules for now. Step 2 learns style-vs-style effects from game results.</li>
-  <li>Early in a season, identities lean on the previous season and carry wider bands.</li>
+  <li>No free play-type or tracking data exists, so pick-and-roll, isolation, post-ups and zone vs. man are proxies.</li>
+  <li>ESPN's detailed shot descriptions and coordinates exist only from 2025-26. Earlier style profiles use the core features only.</li>
+  <li>Injury feeds cover only a subset of teams. Unreported absences are caught after two missed games, or through your overrides.</li>
+  <li>Projected seeding ignores committee rules such as conference separation.</li>
 </ul>
-<p class="note">Source code and data pipeline: see the repository. Refreshed daily by GitHub Actions.</p>
