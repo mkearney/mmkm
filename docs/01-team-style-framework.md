@@ -1,6 +1,8 @@
 # Step 1: Team Style & Identity Framework
 
-*Status: design draft for review. Nothing is built yet. Decisions marked **[DECIDE]** are open.*
+*Status: **built** (Nov 2026). Decisions taken: fit on 2015+, continuous factors + soft archetypes, names proposed by Claude and editable in `data/model/style_names.json`, separate offense/defense (+ personnel) identities, site shipped now.*
+
+> **As built: data deviation.** ESPN's detailed shot text (pull-up, step-back, driving, floater, hook, distance) and shot coordinates exist **only from 2025-26 onward**. Earlier play-by-play just says "Layup / Jumper / Three Point Jumper / Dunk / Tip". So the factor model is trained on **core features available 2015–2026** (4,258 team-seasons). The rich 2026+ features (pull-up, iso, drive, lob, hook, short vs. long mid, corner 3) feed the cards, matchup clashes and evidence, and should join the factor model once 2026-27 completes. Result: 6 offense, 7 defense and 5 personnel factors; 7 / 6 / 6 archetypes. Style persistence year over year is 0.4–0.65 for most features (defensive FT% = 0.08, i.e. noise, as expected).
 
 ## 1. Does the hypothesis hold up?
 
