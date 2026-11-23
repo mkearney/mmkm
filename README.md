@@ -5,7 +5,7 @@ Goal: a daily-refreshing system that (1) predicts the 2027 NCAA tournament brack
 Work proceeds step by step:
 
 1. **Team style & identity framework** (built): [design doc](design/01-team-style-framework.md) · site in `docs/`
-2. Matchup-aware game model (style × style interactions, injuries/player quality) → ratings + bracket. *(next)*
+2. Game model, ratings & bracket: [design + first experiment](design/02-game-model.md) *(in progress)*
 
 ## What step 1 does
 

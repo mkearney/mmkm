@@ -50,8 +50,10 @@ def scoreboard(day: date):
     for e in (js or {}).get("events", []):
         comp = e["competitions"][0]
         st = comp.get("status", e.get("status", {})).get("type", {})
+        notes = comp.get("notes") or []
         out.append(dict(game_id=e["id"], date=day.isoformat(), completed=bool(st.get("completed")),
-                        season_type=e.get("season", {}).get("type")))
+                        season_type=e.get("season", {}).get("type"),
+                        note=notes[0].get("headline", "") if notes else ""))
     return out
 
 
