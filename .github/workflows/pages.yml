@@ -48,8 +48,8 @@ jobs:
           key: games-${{ github.run_id }}
       - name: Commit refreshed site data
         run: |
-          git config user.name "mmkm-bot"
-          git config user.email "mmkm-bot@users.noreply.github.com"
+          git config user.name "Michael W. Kearney"
+          git config user.email "13401460+mkearney@users.noreply.github.com"
           git add site/data
           git diff --cached --quiet || (git commit -m "Daily refresh $(date -u +%F)" && git push)
 
