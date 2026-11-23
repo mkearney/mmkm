@@ -6,7 +6,7 @@ DATA = ROOT / "data"
 RAW = DATA / "raw"          # schedules (not committed)
 PROC = DATA / "processed"   # parsed per-season tables
 MODEL = DATA / "model"      # fitted style model artifacts (committed)
-SITE = ROOT / "site"
+SITE = ROOT / "docs"   # served by GitHub Pages (main branch, /docs)
 SITE_DATA = SITE / "data"
 
 FIRST_SEASON = 2015  # shot coordinates + consistent PBP

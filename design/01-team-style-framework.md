@@ -179,7 +179,7 @@ GMM BIC increased steadily from k=3 to k=12, which supports *continuous dimensio
 1. `ingest/`: ESPN scraper (schedule → summaries, cached as parquet, incremental daily), Barttorvik pulls, team-name crosswalk.
 2. `features/`: PBP parser (possessions, shot zones, assisted flags, transition timing, stints/lineups) → game-level features.
 3. `style/`: opponent adjustment → shrinkage → quality residualization → factor model → archetypes → identity cards (JSON).
-4. `site/`: static GitHub Pages site reading the JSON (style map, team cards, compare view).
+4. `docs/`: static GitHub Pages site reading the JSON (style map, team cards, compare view).
 5. GitHub Action: daily refresh.
 
 Backfill cost: about 5,800 games per season × 1 request each. 10 seasons is ~60k requests, a few hours at a polite rate, done once.

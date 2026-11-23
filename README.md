@@ -4,7 +4,7 @@ Goal: a daily-refreshing system that (1) predicts the 2027 NCAA tournament brack
 
 Work proceeds step by step:
 
-1. **Team style & identity framework** (built): [design doc](docs/01-team-style-framework.md) · site in `site/`
+1. **Team style & identity framework** (built): [design doc](design/01-team-style-framework.md) · site in `docs/`
 2. Matchup-aware game model (style × style interactions, injuries/player quality) → ratings + bracket. *(next)*
 
 ## What step 1 does
@@ -25,7 +25,7 @@ mmkm/pipeline.py   season table (two passes: persistence priors from last season
 mmkm/style.py      quality residualization → varimax factor analysis → Gaussian-mixture archetypes
 mmkm/cards.py      human layer: names, evidence, strengths/vulnerabilities, matchups, confidence
                                          │
-site/  (static GitHub Pages app; data in site/data/*.json)
+docs/  (static GitHub Pages site; data in docs/data/*.json)
 ```
 
 ## Running it
@@ -34,20 +34,20 @@ site/  (static GitHub Pages app; data in site/data/*.json)
 pip install -r requirements.txt
 python scripts/ingest.py 2015-2027      # ~45 min once; incremental afterwards
 python scripts/build.py                 # adjusted team-season tables for all seasons
-python scripts/publish.py --fit         # fit style model + write site/data
+python scripts/publish.py --fit         # fit style model + write docs/data
 python scripts/inspect_model.py         # loadings + archetype examples (for naming)
 python scripts/refresh.py               # daily: new games → live season JSON (model not refit)
-cd site && python -m http.server        # view locally
+cd docs && python -m http.server        # view locally
 ```
 
 Factor and archetype names live in `data/model/style_names.json`. Edit that file to rename styles, then run `publish.py`.
 
 ## Daily refresh / hosting
 
-`.github/workflows/pages.yml` runs daily at 10:17 UTC. It ingests new games, re-adjusts the live season, projects teams onto the fixed style model, commits `site/data`, and deploys `site/` to GitHub Pages.
-One-time setup: **Settings → Pages → Source: GitHub Actions**. Refit the style model once per season.
+GitHub Pages serves `docs/` from `main` (**Settings → Pages → Deploy from a branch → `main` / `/docs`**).
+`.github/workflows/refresh.yml` runs daily at 10:17 UTC. It ingests new games, re-adjusts the live season, projects teams onto the fixed style model, and commits `docs/data`; Pages then rebuilds automatically. Refit the style model once per season.
 
 ## Data notes
 
-- ESPN's detailed shot descriptions (pull-up, step-back, driving, floater, distance) and shot coordinates are only populated in recent seasons. The style model is trained on seasons with full coverage. Earlier seasons are projected with those features imputed, with wider uncertainty and lower confidence.
+- ESPN's detailed shot descriptions (pull-up, step-back, driving, floater, hook, distance) and shot coordinates exist only from 2025-26 onward. The style model is trained on core features available 2015–2026; the detailed features feed team cards and matchups until enough seasons exist to add them to the model.
 - Barttorvik's CSVs have trailing commas: read them with `index_col=False`.

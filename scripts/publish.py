@@ -19,7 +19,7 @@ from mmkm.pipeline import CACHE  # noqa: E402
 from mmkm.style import StyleModel  # noqa: E402
 from mmkm.torvik import espn_directory  # noqa: E402
 
-METHOD = (Path(__file__).resolve().parents[1] / "site" / "method.html")
+METHOD = (Path(__file__).resolve().parents[1] / "docs" / "method.html")
 
 
 def load_tables():
