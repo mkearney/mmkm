@@ -1,0 +1,73 @@
+name: Refresh data & deploy site
+
+on:
+  schedule:
+    - cron: "17 10 * * *"   # daily, 10:17 UTC (after late West Coast games are final)
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["site/**", ".github/workflows/pages.yml"]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Restore current-season game cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/processed
+            data/raw
+          key: games-${{ github.run_id }}
+          restore-keys: games-
+      - name: Refresh live season
+        run: python scripts/refresh.py
+      - name: Save game cache
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            data/processed
+            data/raw
+          key: games-${{ github.run_id }}
+      - name: Commit refreshed site data
+        run: |
+          git config user.name "mmkm-bot"
+          git config user.email "mmkm-bot@users.noreply.github.com"
+          git add site/data
+          git diff --cached --quiet || (git commit -m "Daily refresh $(date -u +%F)" && git push)
+
+  deploy:
+    needs: [refresh]
+    if: always() && (needs.refresh.result == 'success' || needs.refresh.result == 'skipped')
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - run: git pull --ff-only || true
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,40 @@
+<h1>Method</h1>
+<p>This site is step 1 of a larger project: a bracket-prediction and power-rating system for NCAA men's basketball, built only on free data. Step 1 answers one question: <b>how does each team play, separate from how good it is?</b></p>
+
+<h2>Data</h2>
+<ul>
+  <li><b>ESPN public site API</b>: every Division I game, including home/away/neutral, venue, box scores and full play-by-play. From the play-by-play we rebuild possessions, shot clock timing, shot zones and types, assists, turnovers (live-ball vs. dead-ball), fouls, and every substitution. That gives on-court lineups and stints.</li>
+  <li><b>Barttorvik player CSVs</b>: height, class, recruiting score and role for every player. These feed the personnel layer.</li>
+  <li>Teams are matched across sources using names plus season stats.</li>
+</ul>
+<p>Coverage varies by season. ESPN's detailed shot descriptions (pull-up, step-back, driving, distance) and shot coordinates are only recorded in recent seasons. In older seasons those dimensions are estimated from the remaining features, with wider uncertainty and lower confidence.</p>
+
+<h2>Four layers, kept separate</h2>
+<ul>
+  <li><b>Tendency</b>: what a team tries to do (shot diet, pace, pressure, crashing the glass).</li>
+  <li><b>Execution</b>: how well it does it (rim FG%, 3P%, transition points per chance). This feeds strengths and weaknesses, not style.</li>
+  <li><b>Personnel</b>: what the roster is built for (size, role mix, depth, star dependence).</li>
+  <li><b>Context</b>: how it changes (recent form, game-to-game consistency).</li>
+</ul>
+
+<h2>Pipeline</h2>
+<ol>
+  <li><b>Features from the offense's side.</b> About 32 style rates per game: rim, mid-range and 3-point shares, assisted shares by zone, pull-up and isolation proxies, transition after steals, rebounds or makes, late-clock shots, turnover types, blocks, fouls drawn, offensive rebounding and putbacks. Each is computed from the offense's perspective.</li>
+  <li><b>Opponent and venue adjustment.</b> For each feature, <span class="mono">y = μ + home + offense<sub>i</sub> + defense<sub>j</sub></span>, weighted by sample size. A team's <i>offense</i> parameter is what it does. Its <i>defense</i> parameter is what opponents end up doing against it (for example, allowing a lot of 3s or forcing pull-ups).</li>
+  <li><b>Hierarchical shrinkage.</b> Team effects are random effects whose spread and noise are estimated from the data (empirical Bayes). Small samples are pulled toward a prior: last season's profile times a measured year-over-year persistence. Every number carries a posterior SD.</li>
+  <li><b>Quality removal.</b> Features are centered within each season (which removes era trends like the rise of the 3) and regressed on adjusted offensive and defensive efficiency. Only the residual counts as style.</li>
+  <li><b>Latent factors.</b> Varimax-rotated factor analysis, run separately for offense, defense and personnel. The number of factors is chosen by parallel analysis. The data finds the dimensions; a person names them.</li>
+  <li><b>Soft archetypes.</b> A Gaussian mixture in factor space. Each team gets a membership weight for every archetype (primary, secondary, ...) rather than one forced label.</li>
+  <li><b>Interpretation.</b> Percentiles are relative to all historical team-seasons. Uncertainty bands come from propagating feature SDs through the factor weights. Strengths and vulnerabilities pair a tendency with its execution. Matchup notes link one team's defensive concessions to the offensive archetypes that rely on them, and vice versa.</li>
+</ol>
+
+<h2>Ratings shown</h2>
+<p>Adjusted offense and defense are points per 100 possessions against an average D-I team on a neutral court, from the same adjustment model. Here they are used only to remove quality from style. A full rating and prediction model is step 2.</p>
+
+<h2>Known limits</h2>
+<ul>
+  <li>No free play-type or tracking data exists. Pick-and-roll, isolation, post-ups and zone vs. man are <i>proxies</i>: lobs, pull-ups, step-backs, hooks, assisted-shot location, and the shape of the shots a defense allows.</li>
+  <li>Strengths, vulnerabilities and matchup notes come from rules for now. Step 2 learns style-vs-style effects from game results.</li>
+  <li>Early in a season, identities lean on the previous season and carry wider bands.</li>
+</ul>
+<p class="note">Source code and data pipeline: see the repository. Refreshed daily by GitHub Actions.</p>
